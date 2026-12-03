@@ -1,0 +1,5 @@
+zh_TW:
+  site_settings:
+    discourse_rewind_chinese_enabled: "為年度回顧的熱門詞彙卡片啟用中文和中英混排關鍵字統計。"
+    discourse_rewind_chinese_stop_words: "額外過濾的年度熱門詞彙。每個清單項目填寫一個完整詞條，比對時忽略大小寫。"
+    discourse_rewind_chinese_min_posts: "一個詞至少出現在多少篇不同貼文裡，才有資格成為年度熱門詞彙。"

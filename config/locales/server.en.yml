@@ -1,0 +1,5 @@
+en:
+  site_settings:
+    discourse_rewind_chinese_enabled: "Use Chinese and mixed-language keyword extraction for the Rewind Top Words card."
+    discourse_rewind_chinese_stop_words: "Additional Rewind stop words, matched against whole terms without regard to case. Enter one term per list item."
+    discourse_rewind_chinese_min_posts: "Minimum number of distinct posts a term must appear in to qualify for Rewind Top Words."

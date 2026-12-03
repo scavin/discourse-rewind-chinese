@@ -1,0 +1,11 @@
+plugins:
+  discourse_rewind_chinese_enabled:
+    default: false
+  discourse_rewind_chinese_stop_words:
+    default: ""
+    type: list
+    list_type: simple
+  discourse_rewind_chinese_min_posts:
+    default: 2
+    min: 1
+    max: 20

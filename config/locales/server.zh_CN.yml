@@ -1,0 +1,5 @@
+zh_CN:
+  site_settings:
+    discourse_rewind_chinese_enabled: "为年度回顾的热词卡片启用中文和中英混排关键词统计。"
+    discourse_rewind_chinese_stop_words: "额外过滤的年度热词。每个列表项填写一个完整词条，匹配时忽略大小写。"
+    discourse_rewind_chinese_min_posts: "一个词至少出现在多少篇不同帖子里，才有资格成为年度热词。"
