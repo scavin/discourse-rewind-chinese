@@ -51,7 +51,7 @@ RSpec.describe DiscourseRewindChinese::Keywords do
     )
     expect(
       result.top(10).find { |row| row.original_word == "AI" }
-    ).to have_attributes(ndoc: 2, nentry: 3)
+    ).to have_attributes(ndoc: 2, nentry: 0)
   end
 
   it "filters built-in and custom whole terms and normalizes multiword entries" do
@@ -67,7 +67,7 @@ RSpec.describe DiscourseRewindChinese::Keywords do
     )
   end
 
-  it "rewards reuse across posts, caps repetition and breaks ties deterministically" do
+  it "rewards reuse across posts, ignores repetition and breaks ties deterministically" do
     result = keywords
     result.add_post("<p>#{"echo " * 100}alpha beta</p>")
     result.add_post("<p>alpha beta</p>")
@@ -76,8 +76,15 @@ RSpec.describe DiscourseRewindChinese::Keywords do
     expect(result.top(3).last).to have_attributes(
       original_word: "echo",
       ndoc: 1,
-      nentry: 3
+      nentry: 0
     )
+  end
+
+  it "counts the title and body together, and a separate reply once more" do
+    result = keywords
+    result.add_post("AI ai ＡＩ AI", title: "AI")
+    result.add_post("AI AI")
+    expect(result.top(5).sole).to have_attributes(ndoc: 2, nentry: 0)
   end
 
   it "ranks specific terms from titles and skips generic nouns" do
@@ -93,7 +100,7 @@ RSpec.describe DiscourseRewindChinese::Keywords do
       "浏览",
       "记录"
     )
-    expect(result.top(3).first).to have_attributes(ndoc: 2, nentry: 2)
+    expect(result.top(3).first).to have_attributes(ndoc: 2, nentry: 0)
   end
 
   it "accepts a topic title and handles empty cooked content" do
@@ -116,6 +123,6 @@ RSpec.describe DiscourseRewindChinese::Keywords do
     result.add_post("alpha beta")
     rows = result.top(4, weights: { "common" => 1.0, "uncommon" => 3.0 })
     expect(rows.map(&:original_word)).to eq(%w[alpha beta uncommon common])
-    expect(rows.third).to have_attributes(ndoc: 1, nentry: 1)
+    expect(rows.third).to have_attributes(ndoc: 1, nentry: 0)
   end
 end

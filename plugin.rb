@@ -2,7 +2,7 @@
 
 # name: discourse-rewind-chinese
 # about: Chinese and mixed-language keywords for Discourse Rewind
-# version: 0.2.0
+# version: 0.2.1
 
 enabled_site_setting :discourse_rewind_chinese_enabled
 

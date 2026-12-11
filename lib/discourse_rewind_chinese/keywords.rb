@@ -270,13 +270,12 @@ module DiscourseRewindChinese
         your
       ].to_h { |word| [word, true] }.freeze
 
-    MAX_OCCURRENCES_PER_POST = 3
     OWNED_TITLE =
       Arel.sql(
         "CASE WHEN topics.user_id = posts.user_id AND posts.post_number = 1 THEN topics.title END"
       )
     Row = Struct.new(:original_word, :ndoc, :nentry, :weight)
-    Tally = Struct.new(:posts, :occurrences, :forms, :titles, :technical)
+    Tally = Struct.new(:posts, :forms, :titles, :technical)
 
     def initialize(stop_words:, min_posts:)
       @stop_words =
@@ -305,17 +304,14 @@ module DiscourseRewindChinese
         next unless key.match?(/[\p{Han}\p{Latin}]/)
         next if @stop_words[key]
 
-        tally = (@tallies[key] ||= Tally.new(0, 0, Hash.new(0), 0, false))
+        tally = (@tallies[key] ||= Tally.new(0, Hash.new(0), 0, false))
         tally.posts += 1
         tally.titles += 1 if title_keys[key]
         tally.technical ||=
           forms.any? do |form|
             form.match?(TECHNICAL_FORM) || TECHNICAL_PHRASES.include?(form)
           end
-        tally.occurrences += [forms.length, MAX_OCCURRENCES_PER_POST].min
-        forms.tally.each do |form, occurrences|
-          tally.forms[form] += [occurrences, MAX_OCCURRENCES_PER_POST].min
-        end
+        forms.uniq.each { |form| tally.forms[form] += 1 }
       end
     end
 
@@ -327,13 +323,13 @@ module DiscourseRewindChinese
       eligible = @tallies.select { |_, tally| tally.posts >= @min_posts }
       frequent =
         eligible.min_by([limit, 2].min) do |key, tally|
-          [-(tally.posts + tally.occurrences), -tally.posts, key]
+          [-tally.posts, key]
         end
       frequent.each { |key, _| eligible.delete(key) }
       candidates =
         eligible.map do |key, tally|
           idf = weights.empty? ? 1.0 : weights.fetch(key, 3.0)
-          score = (tally.posts + tally.occurrences) * idf
+          score = tally.posts * idf
           if tally.technical
             score *= 1.5
           elsif HAN.match?(key)
@@ -350,7 +346,8 @@ module DiscourseRewindChinese
         end
       (frequent + distinctive).map do |_, tally, weight|
         display = tally.forms.min_by { |form, count| [-count, form] }.first
-        Row.new(display, tally.posts, tally.occurrences, weight)
+        # Rewind displays ndoc + nentry. Only distinct posts count.
+        Row.new(display, tally.posts, 0, weight)
       end
     end
 

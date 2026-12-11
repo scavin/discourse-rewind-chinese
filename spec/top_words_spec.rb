@@ -44,9 +44,9 @@ RSpec.describe DiscourseRewind::Action::TopWords do
 
     expect(described_class.call(user: author, date:)).to eq(
       data: [
-        { word: "NAS", score: 3 },
-        { word: "自动化", score: 3 },
-        { word: "GitHub", score: 2 }
+        { word: "GitHub", score: 1 },
+        { word: "NAS", score: 1 },
+        { word: "自动化", score: 1 }
       ],
       identifier: "top-words"
     )
@@ -173,6 +173,8 @@ RSpec.describe DiscourseRewind::Action::TopWords do
       %w[alpha beta foxtrot charlie delta]
     )
     expect(shared[:data].pluck(:word)).to eq(%w[alpha beta charlie delta echo])
+    expect(owner[:data].pluck(:score)).to eq([1] * 5)
+    expect(shared[:data].pluck(:score)).to eq([1] * 5)
     expect(owner.keys).to contain_exactly(:data, :identifier)
     expect(shared.keys).to contain_exactly(:data, :identifier)
   end
